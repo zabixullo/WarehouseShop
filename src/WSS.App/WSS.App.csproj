@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\WSS.Domain\WSS.Domain.csproj" />
+    <ProjectReference Include="..\WSS.DAL\WSS.DAL.csproj" />
+    <ProjectReference Include="..\WSS.Service\WSS.Service.csproj" />
+    <ProjectReference Include="..\WSS.Controller\WSS.Controller.csproj" />
+    <ProjectReference Include="..\WSS.View\WSS.View.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
