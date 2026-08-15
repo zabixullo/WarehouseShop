@@ -13,7 +13,6 @@ Subject area: Bed Linens and Dishes Warehouse
 - [x] App: composition root + REPL loop
 - [x] Unit tests (Domain, DAL, Service, Controller)
 - [x] README finalized
-- [ ] Final presentation prepared
 
 ## Progress Log
 
@@ -65,7 +64,7 @@ Subject area: Bed Linens and Dishes Warehouse
   is pure I/O.
 - **Most visible SOLID principle:** Open/Closed, in `ICommandHandler`.
   `CommandController` dispatches by looking up a handler's `Name` in a
-  collection — adding a new command (e.g. `STATS`) means writing one new
+  collection — adding a new command (`STATS`) means writing one new
   class that implements `ICommandHandler` and registering it in `AppRunner`,
   with no changes to `CommandController` itself. Single Responsibility is
   the other clear one: each layer has exactly one reason to change (parsing
