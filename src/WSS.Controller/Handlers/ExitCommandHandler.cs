@@ -6,6 +6,7 @@ public sealed class ExitCommandHandler : ICommandHandler
     public string Name => "EXIT";
     public string Description => "Exit the application.";
     public string Usage => "EXIT";
+    public bool RequiresAdmin => false;
 
-    public CommandResult Execute(string[] args) => CommandResult.Exit("Goodbye!");
+    public Task<CommandResult> ExecuteAsync(string[] args) => Task.FromResult(CommandResult.Exit("Goodbye!"));
 }

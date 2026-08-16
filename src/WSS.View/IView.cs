@@ -11,8 +11,8 @@ public interface IView
 {
     void ShowWelcome(AppInfo appInfo);
 
-    /// <summary>Reads the next command line. Returns null on end-of-input (e.g. piped stdin closed).</summary>
-    string? ReadCommand();
+    /// <summary>Reads the next command line, prefixing the prompt with the current role. Returns null on end-of-input (e.g. piped stdin closed).</summary>
+    string? ReadCommand(string roleLabel);
 
     void ShowMessage(string message);
 

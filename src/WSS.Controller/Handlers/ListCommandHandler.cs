@@ -15,8 +15,9 @@ public sealed class ListCommandHandler : ICommandHandler
     public string Name => "LIST";
     public string Description => "List all products, optionally sorted.";
     public string Usage => "LIST [id|name|category|subcategory|price|quantity] [asc|desc]";
+    public bool RequiresAdmin => false;
 
-    public CommandResult Execute(string[] args)
+    public async Task<CommandResult> ExecuteAsync(string[] args)
     {
         var sortField = ProductSortField.Id;
         var ascending = true;
@@ -40,7 +41,7 @@ public sealed class ListCommandHandler : ICommandHandler
             ascending = direction == "asc";
         }
 
-        var products = _service.GetAll(sortField, ascending);
+        var products = await _service.GetAllAsync(sortField, ascending);
         return products.Count == 0
             ? CommandResult.Ok("No products found.")
             : CommandResult.OkProducts(products);

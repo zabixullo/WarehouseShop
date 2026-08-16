@@ -1,11 +1,25 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\WSS.Domain\WSS.Domain.csproj" />
-    <ProjectReference Include="..\WSS.DAL\WSS.DAL.csproj" />
+    <ProjectReference Include="..\WSS.Infrastructure\WSS.Infrastructure.csproj" />
     <ProjectReference Include="..\WSS.Service\WSS.Service.csproj" />
     <ProjectReference Include="..\WSS.Controller\WSS.Controller.csproj" />
     <ProjectReference Include="..\WSS.View\WSS.View.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.10">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <PropertyGroup>

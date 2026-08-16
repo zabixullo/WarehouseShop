@@ -1,48 +1,46 @@
 using WSS.Controller;
+using WSS.Service;
 using WSS.View;
 
 namespace WSS.App;
 
 /// <summary>
-/// Drives the read-execute-print loop. Knows about both View and Controller so that
-/// neither of those layers has to know about the other.
+/// Drives the read-execute-print loop. Knows about View, Controller, and the session so that
+/// none of those layers has to know about the others.
 /// </summary>
 public sealed class AppRunner
 {
     private readonly IView _view;
     private readonly CommandController _controller;
+    private readonly ISessionContext _sessionContext;
     private readonly AppInfo _appInfo;
-    private readonly IReadOnlyList<string> _startupWarnings;
 
-    public AppRunner(IView view, CommandController controller, AppInfo appInfo, IReadOnlyList<string> startupWarnings)
+    public AppRunner(IView view, CommandController controller, ISessionContext sessionContext, AppInfo appInfo)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _controller = controller ?? throw new ArgumentNullException(nameof(controller));
+        _sessionContext = sessionContext ?? throw new ArgumentNullException(nameof(sessionContext));
         _appInfo = appInfo ?? throw new ArgumentNullException(nameof(appInfo));
-        _startupWarnings = startupWarnings ?? throw new ArgumentNullException(nameof(startupWarnings));
     }
 
-    public void Run()
+    public async Task RunAsync()
     {
         _view.ShowWelcome(_appInfo);
 
-        foreach (var warning in _startupWarnings)
-            _view.ShowError($"[inventory file] {warning}");
-
-        var help = _controller.Execute("HELP");
+        var help = await _controller.ExecuteAsync("HELP");
         if (help.Message is not null)
             _view.ShowMessage(help.Message);
 
         while (true)
         {
-            var input = _view.ReadCommand();
+            var input = _view.ReadCommand(_sessionContext.Role.ToString());
             if (input is null)
             {
                 _view.ShowMessage("Goodbye!");
                 return;
             }
 
-            var result = _controller.Execute(input);
+            var result = await _controller.ExecuteAsync(input);
 
             if (result.Products is not null)
                 _view.ShowProducts(result.Products);

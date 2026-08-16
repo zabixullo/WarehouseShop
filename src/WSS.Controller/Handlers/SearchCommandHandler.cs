@@ -1,5 +1,3 @@
-using System.Globalization;
-using WSS.Domain.Enums;
 using WSS.Service;
 
 namespace WSS.Controller.Handlers;
@@ -23,8 +21,9 @@ public sealed class SearchCommandHandler : ICommandHandler
     public string Usage =>
         "SEARCH text|[id=N] [name=text] [category=BedLinens|Dishes] [subcategory=...] " +
         "[minPrice=N] [maxPrice=N] [minQty=N] [maxQty=N] [inStock=true]";
+    public bool RequiresAdmin => false;
 
-    public CommandResult Execute(string[] args)
+    public async Task<CommandResult> ExecuteAsync(string[] args)
     {
         if (args.Length == 0)
             return CommandResult.Error($"SEARCH requires at least one filter. Usage: {Usage}");
@@ -49,7 +48,7 @@ public sealed class SearchCommandHandler : ICommandHandler
             switch (key)
             {
                 case "id":
-                    if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
+                    if (!CommandArgParsing.TryParseInt(value, out var id))
                         return CommandResult.Error($"Invalid id '{value}'.");
                     criteria = criteria with { Id = id };
                     break;
@@ -59,37 +58,37 @@ public sealed class SearchCommandHandler : ICommandHandler
                     break;
 
                 case "category":
-                    if (!Enum.TryParse<ProductCategory>(value, ignoreCase: true, out var category))
+                    if (!CommandArgParsing.TryParseCategory(value, out var category))
                         return CommandResult.Error($"Unknown category '{value}'. Valid: BedLinens, Dishes.");
                     criteria = criteria with { Category = category };
                     break;
 
                 case "subcategory":
-                    if (!Enum.TryParse<ProductSubCategory>(value, ignoreCase: true, out var subCategory))
+                    if (!CommandArgParsing.TryParseSubCategory(value, out var subCategory))
                         return CommandResult.Error($"Unknown subcategory '{value}'.");
                     criteria = criteria with { SubCategory = subCategory };
                     break;
 
                 case "minprice":
-                    if (!decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var minPrice))
+                    if (!CommandArgParsing.TryParseDecimal(value, out var minPrice))
                         return CommandResult.Error($"Invalid minPrice '{value}'.");
                     criteria = criteria with { MinPrice = minPrice };
                     break;
 
                 case "maxprice":
-                    if (!decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var maxPrice))
+                    if (!CommandArgParsing.TryParseDecimal(value, out var maxPrice))
                         return CommandResult.Error($"Invalid maxPrice '{value}'.");
                     criteria = criteria with { MaxPrice = maxPrice };
                     break;
 
                 case "minqty":
-                    if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var minQty))
+                    if (!CommandArgParsing.TryParseInt(value, out var minQty))
                         return CommandResult.Error($"Invalid minQty '{value}'.");
                     criteria = criteria with { MinQuantity = minQty };
                     break;
 
                 case "maxqty":
-                    if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var maxQty))
+                    if (!CommandArgParsing.TryParseInt(value, out var maxQty))
                         return CommandResult.Error($"Invalid maxQty '{value}'.");
                     criteria = criteria with { MaxQuantity = maxQty };
                     break;
@@ -109,7 +108,7 @@ public sealed class SearchCommandHandler : ICommandHandler
         if (bareWords.Count > 0 && criteria.NameContains is null)
             criteria = criteria with { NameContains = string.Join(' ', bareWords) };
 
-        var results = _service.Search(criteria);
+        var results = await _service.SearchAsync(criteria);
         return results.Count == 0
             ? CommandResult.Ok("No products found.")
             : CommandResult.OkProducts(results);

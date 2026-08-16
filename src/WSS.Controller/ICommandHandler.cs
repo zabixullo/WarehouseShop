@@ -12,5 +12,8 @@ public interface ICommandHandler
     /// <summary>Usage string shown in HELP, e.g. "LIST [sortBy] [asc|desc]".</summary>
     string Usage { get; }
 
-    CommandResult Execute(string[] args);
+    /// <summary>If true, only an authenticated Admin session may invoke this command.</summary>
+    bool RequiresAdmin { get; }
+
+    Task<CommandResult> ExecuteAsync(string[] args);
 }

@@ -1,5 +1,6 @@
-using WSS.DAL;
 using WSS.Domain;
+using WSS.Infrastructure.Repositories;
+using WSS.Service.Exceptions;
 
 namespace WSS.Service;
 
@@ -12,20 +13,18 @@ public sealed class ProductService : IProductService
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
-    public IReadOnlyList<string> GetLoadWarnings()
+    public async Task<IReadOnlyList<Product>> GetAllAsync(
+        ProductSortField sortField = ProductSortField.Id, bool ascending = true, CancellationToken cancellationToken = default)
     {
-        _repository.GetAll();
-        return _repository.Warnings;
+        var products = await _repository.GetAllAsync(cancellationToken);
+        return Sort(products, sortField, ascending).ToList();
     }
 
-    public IReadOnlyList<Product> GetAll(ProductSortField sortField = ProductSortField.Id, bool ascending = true) =>
-        Sort(_repository.GetAll(), sortField, ascending).ToList();
-
-    public IReadOnlyList<Product> Search(ProductSearchCriteria criteria)
+    public async Task<IReadOnlyList<Product>> SearchAsync(ProductSearchCriteria criteria, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(criteria);
 
-        var query = _repository.GetAll().AsEnumerable();
+        var query = (await _repository.GetAllAsync(cancellationToken)).AsEnumerable();
 
         if (criteria.Id.HasValue)
             query = query.Where(p => p.Id == criteria.Id.Value);
@@ -55,6 +54,45 @@ public sealed class ProductService : IProductService
             query = query.Where(p => p.Quantity > 0);
 
         return query.ToList();
+    }
+
+    public async Task<Product> CreateAsync(ProductUpsertRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var existing = await _repository.GetAllAsync(cancellationToken);
+        var nextId = existing.Count == 0 ? 1 : existing.Max(p => p.Id) + 1;
+
+        var product = ProductFactory.Create(nextId, request);
+        await _repository.AddAsync(product, cancellationToken);
+        return product;
+    }
+
+    public async Task<Product> UpdateAsync(int id, ProductUpsertRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var current = await GetByIdOrThrowAsync(id, cancellationToken);
+        var updated = ProductFactory.Merge(current, request);
+
+        var found = await _repository.UpdateAsync(updated, cancellationToken);
+        if (!found)
+            throw new ProductNotFoundException(id);
+
+        return updated;
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var deleted = await _repository.DeleteAsync(id, cancellationToken);
+        if (!deleted)
+            throw new ProductNotFoundException(id);
+    }
+
+    private async Task<Product> GetByIdOrThrowAsync(int id, CancellationToken cancellationToken)
+    {
+        var product = await _repository.GetByIdAsync(id, cancellationToken);
+        return product ?? throw new ProductNotFoundException(id);
     }
 
     private static IEnumerable<Product> Sort(IReadOnlyList<Product> products, ProductSortField field, bool ascending)

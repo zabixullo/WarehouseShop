@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\WSS.DAL\WSS.DAL.csproj" />
+    <ProjectReference Include="..\WSS.Domain\WSS.Domain.csproj" />
+    <ProjectReference Include="..\WSS.Infrastructure\WSS.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -13,9 +13,9 @@ public sealed class ConsoleView : IView
         Console.WriteLine(new string('=', 60));
     }
 
-    public string? ReadCommand()
+    public string? ReadCommand(string roleLabel)
     {
-        Console.Write("\n> ");
+        Console.Write($"\n[{roleLabel}] > ");
         return Console.ReadLine();
     }
 

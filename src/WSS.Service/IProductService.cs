@@ -2,13 +2,19 @@ using WSS.Domain;
 
 namespace WSS.Service;
 
-/// <summary>Business logic for querying the product catalog: search, filter, sort.</summary>
+/// <summary>Business logic for the product catalog: search, filter, sort, and full CRUD.</summary>
 public interface IProductService
 {
-    IReadOnlyList<Product> Search(ProductSearchCriteria criteria);
+    Task<IReadOnlyList<Product>> SearchAsync(ProductSearchCriteria criteria, CancellationToken cancellationToken = default);
 
-    IReadOnlyList<Product> GetAll(ProductSortField sortField = ProductSortField.Id, bool ascending = true);
+    Task<IReadOnlyList<Product>> GetAllAsync(ProductSortField sortField = ProductSortField.Id, bool ascending = true, CancellationToken cancellationToken = default);
 
-    /// <summary>Warnings raised while loading the underlying data (e.g. malformed rows that were skipped).</summary>
-    IReadOnlyList<string> GetLoadWarnings();
+    /// <summary>Admin only (enforced at the Controller). Assigns the next available Id.</summary>
+    Task<Product> CreateAsync(ProductUpsertRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Admin only (enforced at the Controller). Partially updates the product with the given Id.</summary>
+    Task<Product> UpdateAsync(int id, ProductUpsertRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Admin only (enforced at the Controller).</summary>
+    Task DeleteAsync(int id, CancellationToken cancellationToken = default);
 }
